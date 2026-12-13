@@ -4,6 +4,7 @@ import { esc, fmtDate, fmtDateTime, dayKey, startOfWeek, addDays, parseDay, norm
 import { STATUS, TASK_SOURCE, PRIORITY, DIRECTIVE_KIND, NOTE_CAT, DOC_CAT, INSIGHT_CAT, PLOG_KIND, PARTY, ASSIGNED_SOURCES, titleOf } from '../schema.js';
 import { fieldsHTML, bind, icon, toast, hrefOf, detectProjects, richText } from '../ui.js';
 import { header, list, section, detailFooter, deleteButton, wireDelete, isOpen, byDue, byCreated, byUpdated, linkedTo } from './common.js';
+import { officialTasksSection, wireFollow } from './google.js';
 
 // =============== NHIỆM VỤ ===============
 const TASK_FIELDS = [
@@ -21,6 +22,8 @@ const TASK_FIELDS = [
   { f: 'followUp', label: 'Cần đôn đốc (việc của đơn vị khác, mình theo dõi)', kind: 'check', cls: 'span2' },
   { f: 'result', label: 'Kết quả thực hiện', kind: 'area', rows: 2, cls: 'span2' },
   { f: 'evidence', label: 'Tài liệu minh chứng (đường dẫn)', kind: 'url', cls: 'span2' },
+  { f: 'progress', label: 'Tiến độ cá nhân / đề xuất xử lý', kind: 'area', rows: 2, cls: 'span2', placeholder: 'Ghi chú tiến độ, nội dung đề xuất xử lý (chỉ trong Sổ)' },
+  { f: 'links', label: 'Tài liệu đính kèm (đường dẫn)', kind: 'links', cls: 'span2' },
   { f: 'notes', label: 'Ghi chú', kind: 'area', rows: 2, cls: 'span2' },
 ];
 
@@ -29,7 +32,8 @@ export function taskDetail(el, { id }) {
   if (!r) return notFound(el);
   // docIds là mảng nhưng hiển thị như liên kết đơn: dùng trường docId riêng cho đơn giản
   const fields = TASK_FIELDS.map((f) => (f.f === 'docIds' ? { ...f, f: 'docId' } : f));
-  el.innerHTML = `${header(ASSIGNED_SOURCES.includes(r.source) ? 'Nhiệm vụ được giao' : 'Nhiệm vụ', { back: '#/tasks', actions: deleteButton(r) })}
+  el.innerHTML = `${header(ASSIGNED_SOURCES.includes(r.source) ? 'Nhiệm vụ được giao' : 'Nhiệm vụ', { back: '#/tasks', actions: `<button class="btn" data-propose>Đề xuất cập nhật Dashboard</button>${deleteButton(r)}` })}
+    ${r.officialId ? `<p class="hint-box">Theo dõi cá nhân của nhiệm vụ chính thức <b>${esc(r.officialId)}</b> trên Dashboard. Sửa ở đây chỉ thay đổi Sổ; muốn cập nhật Dashboard hãy tạo "Đề xuất cập nhật Dashboard".</p>` : ''}
     ${r.sourceId && store.get(r.sourceId) ? `<p class="from">Tạo từ: <a href="${hrefOf(store.get(r.sourceId))}">${esc(firstLine(titleOf(store.get(r.sourceId)), 80))}</a></p>` : ''}
     <div class="form grid2">${fieldsHTML(r, fields)}</div>${detailFooter(r)}`;
   bind(el, id, {
@@ -38,6 +42,12 @@ export function taskDetail(el, { id }) {
     },
   });
   wireDelete(el, r, '#/tasks');
+  el.querySelector('[data-propose]').onclick = async () => {
+    const g = await import('./google.js');
+    await (await import('../google/sheets.js')).loadSnapshot();
+    const p = g.proposeFromTask(store.get(id));
+    location.hash = `#/proposal/${p.id}`;
+  };
 }
 
 const taskState = { mode: 'han', who: 'all', done: false, project: '' };
@@ -96,6 +106,7 @@ export function tasksView(el) {
   }
   if (!body) body = '<p class="empty">Không có nhiệm vụ đang mở theo bộ lọc này.</p>';
   if (s.done) body += section('Đã hoàn thành', list(done.slice(0, 100)), { count: done.length });
+  body += officialTasksSection();
   const projects = store.all('project').sort((a, b) => (a.code || '').localeCompare(b.code || ''));
   el.innerHTML = `${header('Nhiệm vụ', { sub: `${open.length} đang mở · ${open.filter((t) => t.due && t.due < today).length} quá hạn`, actions: `<button class="btn primary" data-new>${icon('plus')} Nhiệm vụ mới</button>` })}
     <div class="toolbar">
@@ -128,6 +139,7 @@ export function tasksView(el) {
     const t = store.create('task', { projectIds: s.project ? [s.project] : [] });
     location.hash = `#/task/${t.id}`;
   };
+  wireFollow(el);
 }
 
 // =============== Ý KIẾN CHỈ ĐẠO ===============

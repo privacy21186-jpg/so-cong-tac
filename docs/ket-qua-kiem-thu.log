@@ -1,25 +1,221 @@
-✔ 01 Ghi nhanh: tự động lưu, không cần nút lưu (2231.318969ms)
-✔ 02 Nhập nội dung cuộc họp dài (≈30.000 ký tự) và tải lại (2133.664681ms)
-✔ 03 Khóa màn hình / chuyển ứng dụng ngay sau khi gõ: dữ liệu được ghi (1475.576766ms)
-✔ 04 Đóng ứng dụng đột ngột (sập trình duyệt ngay khi đang gõ): phục hồi từ nhật ký ghi tức thời (1271.022189ms)
-✔ 05 Mất Internet khi đang ghi chép: tiếp tục làm việc, mở lại ngoại tuyến (1828.445128ms)
-✔ 06 Mở lại ứng dụng sau nhiều ngày: dữ liệu còn, việc quá hạn được nhắc, trang nhật ký ngày mới (1822.418253ms)
-✔ 07 Sửa cùng một nội dung trên hai thiết bị: không mất dữ liệu, phát hiện xung đột (2021.038041ms)
-✔ 08 Tìm kiếm nội dung cũ, không cần gõ dấu (1414.121412ms)
-✔ 09 Liên kết nội dung với dự án (gõ mã DA-xxx trong ghi chép họp) (2837.021658ms)
-✔ 10 Chuyển nội dung họp thành nhiệm vụ / chỉ đạo (có xác nhận) (1817.368603ms)
-✔ 11 Xuất nhật ký công tác / báo cáo theo kỳ (Word .doc) (907.663916ms)
-✔ 12 Sao lưu toàn bộ dữ liệu (xuất tệp, có mã kiểm tra) (881.0183ms)
-✔ 13 Phục hồi dữ liệu từ bản sao lưu trên thiết bị mới; tệp hỏng bị từ chối (1753.233283ms)
-✔ 13b Mã hóa: dữ liệu trên đĩa không đọc được, khóa/mở bằng mật khẩu, sao lưu mã hóa phục hồi được (3082.052091ms)
-✔ 14 Windows (màn hình 1366×768) (2712.204762ms)
-✔ 15 iPad 11 inch (ngang và dọc, mô phỏng) (5450.871445ms)
-✔ 16 iPhone (mô phỏng) (2674.214047ms)
-ℹ tests 17
-ℹ suites 0
-ℹ pass 17
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 36549.201305
+== acceptance.test.mjs ==
+TAP version 13
+# Subtest: 01 Ghi nhanh: tự động lưu, không cần nút lưu
+ok 1 - 01 Ghi nhanh: tự động lưu, không cần nút lưu
+  ---
+  duration_ms: 2427.533072
+  type: 'test'
+  ...
+# Subtest: 02 Nhập nội dung cuộc họp dài (≈30.000 ký tự) và tải lại
+ok 2 - 02 Nhập nội dung cuộc họp dài (≈30.000 ký tự) và tải lại
+  ---
+  duration_ms: 2284.682198
+  type: 'test'
+  ...
+# Subtest: 03 Khóa màn hình / chuyển ứng dụng ngay sau khi gõ: dữ liệu được ghi
+ok 3 - 03 Khóa màn hình / chuyển ứng dụng ngay sau khi gõ: dữ liệu được ghi
+  ---
+  duration_ms: 1534.827428
+  type: 'test'
+  ...
+# Subtest: 04 Đóng ứng dụng đột ngột (sập trình duyệt ngay khi đang gõ): phục hồi từ nhật ký ghi tức thời
+ok 4 - 04 Đóng ứng dụng đột ngột (sập trình duyệt ngay khi đang gõ): phục hồi từ nhật ký ghi tức thời
+  ---
+  duration_ms: 1375.939351
+  type: 'test'
+  ...
+# Subtest: 05 Mất Internet khi đang ghi chép: tiếp tục làm việc, mở lại ngoại tuyến
+ok 5 - 05 Mất Internet khi đang ghi chép: tiếp tục làm việc, mở lại ngoại tuyến
+  ---
+  duration_ms: 1950.348841
+  type: 'test'
+  ...
+# Subtest: 06 Mở lại ứng dụng sau nhiều ngày: dữ liệu còn, việc quá hạn được nhắc, trang nhật ký ngày mới
+ok 6 - 06 Mở lại ứng dụng sau nhiều ngày: dữ liệu còn, việc quá hạn được nhắc, trang nhật ký ngày mới
+  ---
+  duration_ms: 1866.518796
+  type: 'test'
+  ...
+# Subtest: 07 Sửa cùng một nội dung trên hai thiết bị: không mất dữ liệu, phát hiện xung đột
+ok 7 - 07 Sửa cùng một nội dung trên hai thiết bị: không mất dữ liệu, phát hiện xung đột
+  ---
+  duration_ms: 2118.025517
+  type: 'test'
+  ...
+# Subtest: 08 Tìm kiếm nội dung cũ, không cần gõ dấu
+ok 8 - 08 Tìm kiếm nội dung cũ, không cần gõ dấu
+  ---
+  duration_ms: 1457.24788
+  type: 'test'
+  ...
+# Subtest: 09 Liên kết nội dung với dự án (gõ mã DA-xxx trong ghi chép họp)
+ok 9 - 09 Liên kết nội dung với dự án (gõ mã DA-xxx trong ghi chép họp)
+  ---
+  duration_ms: 2959.226568
+  type: 'test'
+  ...
+# Subtest: 10 Chuyển nội dung họp thành nhiệm vụ / chỉ đạo (có xác nhận)
+ok 10 - 10 Chuyển nội dung họp thành nhiệm vụ / chỉ đạo (có xác nhận)
+  ---
+  duration_ms: 1799.55562
+  type: 'test'
+  ...
+# Subtest: 11 Xuất nhật ký công tác / báo cáo theo kỳ (Word .doc)
+ok 11 - 11 Xuất nhật ký công tác / báo cáo theo kỳ (Word .doc)
+  ---
+  duration_ms: 1007.822082
+  type: 'test'
+  ...
+# Subtest: 12 Sao lưu toàn bộ dữ liệu (xuất tệp, có mã kiểm tra)
+ok 12 - 12 Sao lưu toàn bộ dữ liệu (xuất tệp, có mã kiểm tra)
+  ---
+  duration_ms: 925.094917
+  type: 'test'
+  ...
+# Subtest: 13 Phục hồi dữ liệu từ bản sao lưu trên thiết bị mới; tệp hỏng bị từ chối
+ok 13 - 13 Phục hồi dữ liệu từ bản sao lưu trên thiết bị mới; tệp hỏng bị từ chối
+  ---
+  duration_ms: 1834.268611
+  type: 'test'
+  ...
+# Subtest: 13b Mã hóa: dữ liệu trên đĩa không đọc được, khóa/mở bằng mật khẩu, sao lưu mã hóa phục hồi được
+ok 14 - 13b Mã hóa: dữ liệu trên đĩa không đọc được, khóa/mở bằng mật khẩu, sao lưu mã hóa phục hồi được
+  ---
+  duration_ms: 3203.851977
+  type: 'test'
+  ...
+# Subtest: 14 Windows (màn hình 1366×768)
+ok 15 - 14 Windows (màn hình 1366×768)
+  ---
+  duration_ms: 2738.618873
+  type: 'test'
+  ...
+# Subtest: 15 iPad 11 inch (ngang và dọc, mô phỏng)
+ok 16 - 15 iPad 11 inch (ngang và dọc, mô phỏng)
+  ---
+  duration_ms: 5589.315701
+  type: 'test'
+  ...
+# Subtest: 16 iPhone (mô phỏng)
+ok 17 - 16 iPhone (mô phỏng)
+  ---
+  duration_ms: 2764.142278
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 38127.611772
+
+== integration.test.mjs ==
+TAP version 13
+# Subtest: G01 Kết nối OAuth: nhận mã từ địa chỉ trả về, xóa mã khỏi thanh địa chỉ, không lưu mã xuống bộ nhớ máy
+ok 1 - G01 Kết nối OAuth: nhận mã từ địa chỉ trả về, xóa mã khỏi thanh địa chỉ, không lưu mã xuống bộ nhớ máy
+  ---
+  duration_ms: 2208.215928
+  type: 'test'
+  ...
+# Subtest: G02 Dashboard: chỉ đọc, đọc theo tên cột, có nguồn và thời điểm tải
+ok 2 - G02 Dashboard: chỉ đọc, đọc theo tên cột, có nguồn và thời điểm tải
+  ---
+  duration_ms: 1834.627088
+  type: 'test'
+  ...
+# Subtest: G03 Tạo lịch trong Sổ → tạo đúng 1 sự kiện trên Google, mô tả không chứa ghi chú cá nhân
+ok 3 - G03 Tạo lịch trong Sổ → tạo đúng 1 sự kiện trên Google, mô tả không chứa ghi chú cá nhân
+  ---
+  duration_ms: 1461.857541
+  type: 'test'
+  ...
+# Subtest: G04 Mất phản hồi khi tạo → lần sau nhận lại theo mã ẩn, KHÔNG tạo trùng
+ok 4 - G04 Mất phản hồi khi tạo → lần sau nhận lại theo mã ẩn, KHÔNG tạo trùng
+  ---
+  duration_ms: 1470.085539
+  type: 'test'
+  ...
+# Subtest: G05 Google đổi một phía → Sổ nhận thay đổi
+ok 5 - G05 Google đổi một phía → Sổ nhận thay đổi
+  ---
+  duration_ms: 1460.175307
+  type: 'test'
+  ...
+# Subtest: G06 Hai bên cùng sửa → xung đột, không ghi đè; người dùng chọn → gửi bằng If-Match
+ok 6 - G06 Hai bên cùng sửa → xung đột, không ghi đè; người dùng chọn → gửi bằng If-Match
+  ---
+  duration_ms: 1914.782389
+  type: 'test'
+  ...
+# Subtest: G07 Hủy lịch → tiêu đề "[ĐÃ HỦY]", không xóa sự kiện; xóa vào thùng rác cũng không xóa trên Google
+ok 7 - G07 Hủy lịch → tiêu đề "[ĐÃ HỦY]", không xóa sự kiện; xóa vào thùng rác cũng không xóa trên Google
+  ---
+  duration_ms: 1467.413385
+  type: 'test'
+  ...
+# Subtest: G08 Mất mạng: báo rõ, giữ thay đổi; có mạng lại thì gửi lên
+ok 8 - G08 Mất mạng: báo rõ, giữ thay đổi; có mạng lại thì gửi lên
+  ---
+  duration_ms: 1469.604961
+  type: 'test'
+  ...
+# Subtest: G09 Sự kiện có sẵn trên Google: hiển thị, gắn vào Sổ không tạo sự kiện mới; sửa phải xác nhận, chỉ gửi tên/giờ/địa điểm
+ok 9 - G09 Sự kiện có sẵn trên Google: hiển thị, gắn vào Sổ không tạo sự kiện mới; sửa phải xác nhận, chỉ gửi tên/giờ/địa điểm
+  ---
+  duration_ms: 2283.239232
+  type: 'test'
+  ...
+# Subtest: G10 Drive: lỗi quyền được báo rõ, không tự tạo kết quả thay thế; có quyền thì liệt kê tệp
+ok 10 - G10 Drive: lỗi quyền được báo rõ, không tự tạo kết quả thay thế; có quyền thì liệt kê tệp
+  ---
+  duration_ms: 2744.267673
+  type: 'test'
+  ...
+# Subtest: G11 Thiếu quyền Calendar → báo cần cấp quyền, không gọi API lịch
+ok 11 - G11 Thiếu quyền Calendar → báo cần cấp quyền, không gọi API lịch
+  ---
+  duration_ms: 1436.399596
+  type: 'test'
+  ...
+# Subtest: G12 Ngắt kết nối: thu hồi mã trên Google, trạng thái trở về chưa kết nối
+ok 12 - G12 Ngắt kết nối: thu hồi mã trên Google, trạng thái trở về chưa kết nối
+  ---
+  duration_ms: 1410.543202
+  type: 'test'
+  ...
+# Subtest: G13 Hiển thị các trang tích hợp trên Windows 1366×768
+ok 13 - G13 Hiển thị các trang tích hợp trên Windows 1366×768
+  ---
+  duration_ms: 5332.047191
+  type: 'test'
+  ...
+# Subtest: G13 Hiển thị các trang tích hợp trên iPad 11 inch dọc
+ok 14 - G13 Hiển thị các trang tích hợp trên iPad 11 inch dọc
+  ---
+  duration_ms: 5332.095272
+  type: 'test'
+  ...
+# Subtest: G13 Hiển thị các trang tích hợp trên iPad 11 inch ngang
+ok 15 - G13 Hiển thị các trang tích hợp trên iPad 11 inch ngang
+  ---
+  duration_ms: 5298.663766
+  type: 'test'
+  ...
+# Subtest: G13 Hiển thị các trang tích hợp trên iPhone 13
+ok 16 - G13 Hiển thị các trang tích hợp trên iPhone 13
+  ---
+  duration_ms: 5320.700151
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42705.024605

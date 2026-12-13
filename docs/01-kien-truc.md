@@ -35,7 +35,8 @@
   gói đồng bộ, thư mục đồng bộ (Windows)
                │
                ▼  (chỉ đọc / tham chiếu – không sửa dữ liệu gốc)
-  Google Sheets (CSV danh mục dự án) · Google Drive (đường dẫn hồ sơ) ·
+  Google Sheets API (đọc Dashboard) · Google Drive API (xem/tìm hồ sơ) ·
+  Google Calendar API (đồng bộ hai chiều có kiểm soát) – từ v1.1, xem tài liệu 07 ·
   Microsoft Planner (giai đoạn sau) · Claude (tắt mặc định, phải chấp thuận)
 ```
 
@@ -116,9 +117,13 @@ Nguyên tắc "ghi một lần": mỗi nội dung là một bản ghi; các phâ
 
 ## 1.8. Tích hợp hệ thống quản lý đầu tư công
 
+Chi tiết kiến trúc, quyền truy cập và quy tắc đồng bộ Google: [tài liệu 07](07-ket-noi-google.md). Mã nguồn: `app/js/google/` (auth, sheets, drive, calendar), giao diện `app/js/views/calendar.js`, `app/js/views/google.js`.
+
+
 | Hệ thống | Vai trò | Cách sổ dùng |
 |---|---|---|
-| Google Sheets | Dữ liệu chính thức về dự án | Nhập danh mục từ CSV (chỉ đọc); mỗi dự án lưu liên kết tới bảng tính. Nhập lại chỉ cập nhật trường tham chiếu, không đụng ghi chép cá nhân. |
-| Google Drive | Hồ sơ gốc | Lưu đường dẫn trong văn bản, dự án, minh chứng nhiệm vụ. Không sao chép tài liệu. |
+| Google Sheets (Dashboard) | Dữ liệu chính thức về dự án, nhiệm vụ, văn bản, chỉ đạo, vướng mắc, tiến độ, lịch báo cáo | v1.1: đọc trực tiếp qua Sheets API (`spreadsheets.readonly`) thành bản chụp có thời điểm tải; đọc theo tên cột. Không ghi; cập nhật chính thức qua *Đề xuất* → duyệt → xuất CSV. Nhập CSV vẫn dùng được khi chưa kết nối. |
+| Google Drive | Hồ sơ gốc | v1.1: xem cây thư mục dự án, tìm tệp, chọn tệp để đính kèm đường dẫn (`drive.metadata.readonly`). Không tải lên, không sửa/di chuyển/xóa. |
+| Google Calendar | Lịch công tác | v1.1: đồng bộ hai chiều có kiểm soát (`calendar.events`): chống trùng bằng mã ẩn, xung đột theo etag, hủy không xóa. |
 | Microsoft Planner | Nhiệm vụ chính thức | Giai đoạn sau: xuất nhiệm vụ sang Planner/đối chiếu (cần cấp quyền Microsoft Graph). |
 | Claude | Hỗ trợ phân tích | Trợ lý cục bộ (mặc định) / sao chép lời nhắc / gọi API (tắt mặc định). Kết quả luôn là bản nháp chờ chấp thuận. |

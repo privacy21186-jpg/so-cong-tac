@@ -12,9 +12,14 @@ import { searchPage } from './views/search.js';
 import { aiPage } from './views/ai.js';
 import { settingsPage, conflictsPage } from './views/settings.js';
 import { NOTE_CAT } from './schema.js';
+import { calendarPage, geventDetail } from './views/calendar.js';
+import { googlePage, drivePage, proposalDetail } from './views/google.js';
+import * as gauth from './google/auth.js';
+import * as gsheets from './google/sheets.js';
 
 const NAV = [
   ['home', 'Trang chủ', 'home'],
+  ['calendar', 'Lịch công tác', 'calendar'],
   ['projects', 'Dự án', 'project'],
   ['meetings', 'Cuộc họp – Làm việc', 'meeting'],
   ['briefings', 'Giao ban – Chỉ đạo', 'briefing'],
@@ -25,14 +30,16 @@ const NAV = [
   ['-'],
   ['tasks', 'Nhiệm vụ', 'task'],
   ['search', 'Tìm kiếm', 'search'],
+  ['drive', 'Tra cứu hồ sơ', 'folder'],
   ['ai', 'Trợ lý AI', 'ai'],
+  ['google', 'Kết nối Google', 'google'],
   ['settings', 'Cài đặt – Sao lưu', 'settings'],
 ];
 const MOBILE_NAV = [
   ['home', 'Trang chủ', 'home'],
+  ['calendar', 'Lịch', 'calendar'],
   ['tasks', 'Nhiệm vụ', 'task'],
   ['meetings', 'Họp', 'meeting'],
-  ['projects', 'Dự án', 'project'],
   ['more', 'Thêm', 'menu'],
 ];
 
@@ -59,8 +66,13 @@ const ROUTES = {
   ai: (el) => aiPage(el),
   settings: (el) => settingsPage(el),
   conflicts: (el) => conflictsPage(el),
+  calendar: (el) => calendarPage(el),
+  gevent: (el, [id]) => geventDetail(el, { id }),
+  google: (el, args) => googlePage(el, args),
+  drive: (el) => drivePage(el),
+  proposal: (el, [id]) => proposalDetail(el, { id }),
 };
-const LIST_ROUTES = new Set(['home', 'projects', 'meetings', 'briefings', 'inbox', 'docs', 'insights', 'tasks']);
+const LIST_ROUTES = new Set(['home', 'projects', 'meetings', 'briefings', 'inbox', 'docs', 'insights', 'tasks', 'calendar', 'google']);
 
 let current = { name: '', args: [] };
 
@@ -102,7 +114,7 @@ function route() {
   }
   document.querySelectorAll('[data-nav]').forEach((a) => {
     const n = a.dataset.nav;
-    const map = { project: 'projects', meeting: 'meetings', directive: 'briefings', note: 'inbox', doc: 'docs', insight: 'insights', task: 'tasks', report: 'journal', plog: 'projects', conflicts: 'settings' };
+    const map = { project: 'projects', meeting: 'meetings', directive: 'briefings', note: 'inbox', doc: 'docs', insight: 'insights', task: 'tasks', report: 'journal', plog: 'projects', conflicts: 'settings', gevent: 'calendar', proposal: 'google' };
     a.classList.toggle('on', n === name || map[name] === n);
   });
   if (!args.length) window.scrollTo(0, 0);
@@ -125,6 +137,30 @@ function badges() {
   set('tasks', over);
   const c = store.all('conflict').length;
   set('settings', c ? '!' : '');
+  const g = store.all('calconflict').length + store.all('meeting').filter((m) => m.gcal?.pending).length;
+  set('google', g || '');
+}
+
+// ---------- Đồng bộ Google tự động (chỉ khi đang kết nối, có mạng, bật tự đồng bộ) ----------
+async function autoGoogle({ dash = false, quiet = true } = {}) {
+  if (store.getState() !== 'ready' || !gauth.isConnected() || !navigator.onLine) return;
+  const c = gauth.cfg();
+  try {
+    if (dash && c.sheetUrl && gauth.hasScope(gauth.SCOPES.sheets)) await gsheets.refreshSnapshot();
+  } catch (e) {
+    await store.syncLog({ src: 'sheets', ok: false, msg: gauth.errMsg(e) });
+    if (!quiet) toast(gauth.errMsg(e), 'err');
+  }
+  if (c.autoSync === false && quiet) return rerender();
+  if (!gauth.hasScope(gauth.SCOPES.calendar)) return rerender();
+  try {
+    const { syncCalendar, summary } = await import('./google/calendar.js');
+    const r = await syncCalendar();
+    if (!quiet || r.created || r.updated || r.applied || r.conflicts || r.errors.length) toast(summary(r), r.conflicts || r.errors.length ? 'err' : '');
+  } catch (e) {
+    if (!quiet || e.kind !== 'offline') toast(gauth.errMsg(e), 'err');
+  }
+  rerender();
 }
 
 // ---------- Chỉ báo trạng thái lưu / mạng ----------
@@ -199,7 +235,7 @@ function lockScreen() {
       f.pw.select();
       return;
     }
-    start();
+    start().then(() => autoGoogle({ dash: true }));
   };
 }
 
@@ -215,6 +251,7 @@ let hiddenAt = 0;
 // ---------- Khởi động ----------
 let started = false;
 async function start() {
+  await gsheets.loadSnapshot().catch(() => {});
   shell();
   route();
   status();
@@ -222,11 +259,21 @@ async function start() {
     started = true;
     window.addEventListener('hashchange', route);
     window.addEventListener('quick-note', quickNote);
-    window.addEventListener('online', status);
+    window.addEventListener('online', () => {
+      status();
+      autoGoogle();
+    });
     window.addEventListener('offline', status);
+    gauth.onAuth(() => badges());
+    setInterval(() => autoGoogle(), 5 * 60000);
     store.on((ev) => {
-      if (ev === 'change') rerender();
-      if (ev === 'locked') lockScreen();
+      if (ev === 'change' || ev === 'synclog') rerender();
+      if (ev === 'locked') {
+        // Khóa ứng dụng: bỏ khỏi bộ nhớ cả bản chụp Dashboard và mã truy cập Google
+        gsheets.forget();
+        gauth.forget();
+        lockScreen();
+      }
       if (['saving', 'saved', 'save-error'].includes(ev)) status();
     });
     document.addEventListener('keydown', (e) => {
@@ -267,12 +314,18 @@ async function start() {
 }
 
 async function boot() {
+  // Lượt quay về từ trang đăng nhập Google: nhận mã truy cập (chỉ giữ trong bộ nhớ) và xóa khỏi thanh địa chỉ
+  const oauth = gauth.handleRedirect();
   try {
     const r = await store.init();
     if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
     if (r.locked) return lockScreen();
     await start();
     if (r.recovered) toast(`Đã phục hồi ${r.recovered} nội dung chưa kịp lưu ở lần trước`);
+    if (oauth) {
+      toast(oauth.ok ? 'Đã kết nối Google – đang tải Dashboard và đồng bộ lịch…' : oauth.error, oauth.ok ? '' : 'err');
+      if (oauth.ok) autoGoogle({ dash: true, quiet: false });
+    }
     if (!store.all().some((r) => r.type !== 'journal') && !localStorage.getItem('sct.welcomed')) welcome();
   } catch (e) {
     console.error(e);

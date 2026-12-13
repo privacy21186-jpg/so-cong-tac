@@ -1,10 +1,11 @@
 // Service worker: lưu sẵn toàn bộ ứng dụng để chạy NGOẠI TUYẾN.
 // Dữ liệu người dùng nằm trong IndexedDB, KHÔNG nằm trong bộ nhớ đệm này.
-const VERSION = 'sct-v1.0.0';
+const VERSION = 'sct-v1.1.0';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/db.js', 'js/crypto.js', 'js/util.js', 'js/schema.js', 'js/ui.js', 'js/backup.js', 'js/export.js', 'js/sample.js', 'js/version.js',
-  'js/views/common.js', 'js/views/home.js', 'js/views/projects.js', 'js/views/meetings.js', 'js/views/records.js', 'js/views/journal.js', 'js/views/search.js', 'js/views/ai.js', 'js/views/settings.js',
+  'js/views/common.js', 'js/views/home.js', 'js/views/projects.js', 'js/views/meetings.js', 'js/views/records.js', 'js/views/journal.js', 'js/views/search.js', 'js/views/ai.js', 'js/views/settings.js', 'js/views/calendar.js', 'js/views/google.js',
+  'js/google/auth.js', 'js/google/sheets.js', 'js/google/drive.js', 'js/google/calendar.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
 ];
 self.addEventListener('install', (e) => {

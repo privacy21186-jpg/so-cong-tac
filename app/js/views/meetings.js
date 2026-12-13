@@ -1,7 +1,9 @@
 // Phân hệ 3: CUỘC HỌP – LÀM VIỆC và Phân hệ 4: HỘI NGHỊ – GIAO BAN – CHỈ ĐẠO
 import * as store from '../store.js';
 import { esc, fmtDate, fmtDateTime, dayKey, norm, fmtLongDate } from '../util.js';
-import { MEETING_KIND, BRIEFING_KINDS, DIRECTIVE_KIND, STATUS, titleOf } from '../schema.js';
+import { MEETING_KIND, BRIEFING_KINDS, DIRECTIVE_KIND, STATUS, EVENT_STATUS, REMIND, AGENDA_ONLY_KINDS, titleOf } from '../schema.js';
+import { newEventDialog } from './calendar.js';
+import * as gauth from '../google/auth.js';
 import { fieldsHTML, bind, icon, toast, modal, detectProjects } from '../ui.js';
 import { header, list, section, detailFooter, deleteButton, wireDelete, isOpen, byDue, linkedTo } from './common.js';
 import { meetingDoc, previewDoc, fileSafe } from '../export.js';
@@ -15,14 +17,36 @@ export function newMeeting(kind = 'hop', extra = {}) {
 
 const INFO_FIELDS = [
   { f: 'kind', label: 'Loại', kind: 'select', options: MEETING_KIND },
+  { f: 'evStatus', label: 'Trạng thái lịch', kind: 'select', options: EVENT_STATUS },
   { f: 'start', label: 'Bắt đầu', kind: 'datetime' },
   { f: 'end', label: 'Kết thúc', kind: 'datetime' },
   { f: 'location', label: 'Địa điểm' },
+  { f: 'remindMin', label: 'Nhắc trước sự kiện (qua Google Calendar)', kind: 'select', options: REMIND },
   { f: 'chair', label: 'Chủ trì' },
-  { f: 'units', label: 'Đơn vị làm việc', placeholder: 'VD: Ban QLDA, Công ty …' },
+  { f: 'units', label: 'Đơn vị liên quan', placeholder: 'VD: Ban QLDA, Công ty …' },
   { f: 'attendees', label: 'Thành phần tham dự', kind: 'area', rows: 2, cls: 'span2' },
   { f: 'projectIds', label: 'Dự án', kind: 'projects', cls: 'span2' },
+  { f: 'taskId', label: 'Nhiệm vụ liên quan', kind: 'ref:task' },
+  { f: 'directiveId', label: 'Văn bản/ý kiến chỉ đạo liên quan', kind: 'ref:directive' },
+  { f: 'docId', label: 'Văn bản trong Kho tra cứu', kind: 'ref:doc' },
+  { f: 'driveUrl', label: 'Thư mục hồ sơ Google Drive', kind: 'url' },
+  { f: 'prep', label: 'Tài liệu chuẩn bị / cần nghiên cứu trước', kind: 'area', rows: 2, cls: 'span2' },
+  { f: 'links', label: 'Tài liệu đính kèm (đường dẫn)', kind: 'links', cls: 'span2' },
+  { f: 'syncGoogle', label: 'Đồng bộ với Google Calendar', kind: 'check', cls: 'span2' },
 ];
+
+function gcalLine(m) {
+  if (!m.syncGoogle) return '';
+  const g = m.gcal || {};
+  const st = m._calConflict
+    ? '<a href="#/google/conflicts" class="gs gs-conflict">Xung đột với Google – cần chọn bản giữ lại</a>'
+    : g.pending
+      ? '<a href="#/google" class="gs gs-pending">Đã sửa – chờ anh/chị xác nhận gửi lên Google</a>'
+      : g.id && g.hash
+        ? `<span class="gs gs-ok">Đã đồng bộ Google${g.syncedAt ? ' ' + fmtDateTime(g.syncedAt) : ''}</span>`
+        : `<span class="gs gs-wait">Chờ đồng bộ Google${gauth.isConnected() ? '' : ' (khi kết nối)'}</span>`;
+  return `<p class="gline">${st}${g.origin === 'google' ? ' · <span class="muted">sự kiện gốc trên Google</span>' : ''}${g.htmlLink ? ` · <a href="${esc(g.htmlLink)}" target="_blank" rel="noopener">Mở trên Google Calendar</a>` : ''}</p>`;
+}
 
 const SECTIONS = [
   ['agenda', 'Nội dung làm việc', 'Mục đích, nội dung chương trình…'],
@@ -43,12 +67,14 @@ export function meetingDetail(el, { id }) {
   el.innerHTML = `${header(MEETING_KIND[m.kind] || 'Cuộc họp', {
     back,
     sub: fmtLongDate(new Date(m.start || m.createdAt)),
-    actions: `<button class="btn" data-process>${icon('task')} Xử lý sau họp</button>
+    actions: `${m.evStatus !== 'hoan_thanh' && m.evStatus !== 'huy' && m.start && new Date(m.start) <= new Date() ? `<button class="btn" data-finish title="Đánh dấu hoàn thành rồi xử lý nội dung">Kết thúc</button>` : ''}<button class="btn" data-process>${icon('task')} Xử lý sau họp</button>
       <div class="dropdown"><button class="btn" data-export>${icon('export')} Xuất</button></div>${deleteButton(m)}`,
   })}
   <div class="meeting">
     <div class="meeting-main">
       <input class="inp title-inp" data-f="title" value="${esc(m.title)}" placeholder="Tên cuộc họp (có thể đặt sau)…" autocomplete="off">
+      ${gcalLine(m)}${m.evStatus === 'huy' ? '<p class="alert">Lịch này đã hủy (vẫn giữ lại để tra cứu).</p>' : ''}
+      ${m.gdesc ? `<details class="sec"><summary>Mô tả trên Google Calendar <span class="muted">(chỉ đọc)</span></summary><div class="pre gdesc">${esc(m.gdesc.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, ''))}</div></details>` : ''}
       <details class="info" ${fresh ? '' : ''}><summary>Thông tin cuộc họp <span class="muted">${esc([m.location, m.chair].filter(Boolean).join(' · '))}</span></summary>
         <div class="form grid2">${fieldsHTML(m, INFO_FIELDS)}</div></details>
       <div class="field"><label class="lbl" for="mt-notes">Ghi chép trong cuộc họp <span class="hint">Ghi liên tục. Đầu dòng: <b>CĐ:</b> chỉ đạo · <b>KL:</b> kết luận · <b>NV:</b> nhiệm vụ · <b>?</b> cần hỏi lại · mã <b>DA-xxx</b> để gắn dự án</span></label>
@@ -64,12 +90,17 @@ export function meetingDetail(el, { id }) {
   bind(el, id, {
     onChange: (f, v) => {
       if (f === 'notes') suggestProjects(el, id, v);
-      if (f === 'kind') meetingDetail(el, { id });
+      if (f === 'kind' || f === 'syncGoogle' || f === 'evStatus') meetingDetail(el, { id });
     },
   });
   wireDelete(el, m, back);
   drawSide(el, id);
-  el.querySelector('[data-process]').onclick = () => processMeeting(id, () => drawSide(el, id));
+  el.querySelector('[data-process]')?.addEventListener('click', () => processMeeting(id, () => drawSide(el, id)));
+  el.querySelector('[data-finish]')?.addEventListener('click', () => {
+    store.patch(id, { evStatus: 'hoan_thanh' }, { immediate: true });
+    meetingDetail(el, { id });
+    processMeeting(id, () => drawSide(el, id));
+  });
   el.querySelector('[data-export]').onclick = () => exportMenu(id);
   if (fresh) setTimeout(() => el.querySelector('#mt-notes').focus(), 50);
 }
@@ -227,7 +258,7 @@ const mState = { q: '', range: 'all' };
 export function meetingsView(el, { briefing = false } = {}) {
   const s = mState;
   const today = dayKey();
-  let items = store.all('meeting').filter((m) => (briefing ? BRIEFING_KINDS.includes(m.kind) : !BRIEFING_KINDS.includes(m.kind)));
+  let items = store.all('meeting').filter((m) => !AGENDA_ONLY_KINDS.includes(m.kind) && (briefing ? BRIEFING_KINDS.includes(m.kind) : !BRIEFING_KINDS.includes(m.kind)));
   if (s.q) items = items.filter((m) => norm([m.title, m.location, m.chair, m.units, m.notes, m.attendees].join(' ')).includes(norm(s.q)));
   const upcoming = items.filter((m) => dayKey(new Date(m.start)) > today).sort((a, b) => a.start.localeCompare(b.start));
   const todays = items.filter((m) => dayKey(new Date(m.start)) === today).sort((a, b) => a.start.localeCompare(b.start));
@@ -244,7 +275,7 @@ export function meetingsPage(el) {
   <div class="toolbar"><input class="inp grow" data-q placeholder="Tìm cuộc họp theo tên, địa điểm, chủ trì, đơn vị, nội dung…" value="${esc(mState.q)}"></div>
   <div data-list>${meetingsView(el)}</div>`;
   el.querySelector('[data-new]').onclick = () => newMeeting('hop');
-  el.querySelector('[data-plan]').onclick = () => newMeeting('cong_tac', { start: '' });
+  el.querySelector('[data-plan]').onclick = () => newEventDialog({ kind: 'hop' });
   el.querySelector('[data-q]').oninput = (e) => {
     mState.q = e.target.value;
     el.querySelector('[data-list]').innerHTML = meetingsView(el);

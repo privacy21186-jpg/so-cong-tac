@@ -271,6 +271,28 @@ export async function setMeta(k, value) {
   await db.put('meta', { key: k, value });
 }
 
+/** Dữ liệu phụ (bản chụp Dashboard, trạng thái đồng bộ): mã hóa khi đã bật mã hóa */
+export async function setMetaSecure(k, value) {
+  await db.put('meta', { key: k, value: key ? { enc: await encryptJSON(key, value) } : value });
+}
+export async function getMetaSecure(k) {
+  const v = (await db.get('meta', k))?.value;
+  if (v && v.enc) return key ? decryptJSON(key, v.enc) : null;
+  return v;
+}
+
+// ---------- Nhật ký đồng bộ (Google) ----------
+const SYNC_LOG_MAX = 300;
+export async function syncLog(entry) {
+  const list = (await getMeta('sync.log')) || [];
+  list.unshift({ ts: nowISO(), ...entry });
+  await setMeta('sync.log', list.slice(0, SYNC_LOG_MAX));
+  emit('synclog', entry);
+}
+export async function getSyncLog() {
+  return (await getMeta('sync.log')) || [];
+}
+
 export async function audit(action, detail = '') {
   try {
     await db.put('audit', { ts: nowISO(), action, detail, device: deviceId });

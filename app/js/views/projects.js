@@ -8,6 +8,8 @@ import { fieldsHTML, bind, icon, toast, modal, richText } from '../ui.js';
 import { isSafeUrl } from '../util.js';
 import { header, list, section, detailFooter, deleteButton, wireDelete, isOpen, byDue, byUpdated, linkedTo } from './common.js';
 import { notFound } from './records.js';
+import { officialTab, filesTab } from './google.js';
+import { newEventDialog } from './calendar.js';
 
 const pState = { q: '', filter: 'watch' };
 
@@ -86,6 +88,8 @@ const TABS = [
   ['directives', 'Chỉ đạo'],
   ['docs', 'Hồ sơ – văn bản'],
   ['review', 'Nhận xét, đánh giá'],
+  ['official', 'Dữ liệu chính thức'],
+  ['files', 'Hồ sơ Drive'],
   ['info', 'Thông tin nhận diện'],
 ];
 
@@ -128,13 +132,15 @@ export function projectDetail(el, { id, tab = 'log' }) {
   else if (tab === 'review')
     body = `<div class="form">${fieldsHTML(p, [{ f: 'assessment', label: 'Nhận xét, đánh giá cá nhân tổng quát về dự án', kind: 'area', rows: 6, placeholder: 'Tiến độ, chất lượng hồ sơ, năng lực các bên, rủi ro…' }])}</div>
       ${section('Các nhận xét – kinh nghiệm gắn với dự án', list(by('insight')), { count: by('insight').length })}`;
+  else if (tab === 'official') body = officialTab(p);
+  else if (tab === 'files') body = '<div data-files></div>';
   else if (tab === 'info')
     body = `<p class="hint-box">Thông tin nhận diện là <b>bản tham chiếu</b> từ hệ thống quản lý đầu tư công chính thức. Sổ không thay đổi dữ liệu gốc trên Google Sheets/Drive.</p>
       <div class="form grid2">${fieldsHTML(p, INFO_FIELDS)}</div>
       <div class="form">${fieldsHTML(p, [{ f: 'note', label: 'Ghi chú tham chiếu', kind: 'area', rows: 3 }])}</div>`;
 
   const addBtn = {
-    meetings: `<button class="btn sm" data-add="meeting">+ Cuộc họp</button>`,
+    meetings: `<button class="btn sm" data-add="meeting">+ Cuộc họp</button><button class="btn sm" data-addcal>+ Lịch làm việc</button>`,
     tasks: `<button class="btn sm" data-add="task">+ Nhiệm vụ</button>`,
     directives: `<button class="btn sm" data-add="directive">+ Chỉ đạo</button>`,
     docs: `<button class="btn sm" data-add="doc">+ Văn bản</button>`,
@@ -155,6 +161,9 @@ export function projectDetail(el, { id, tab = 'log' }) {
   <div class="tab-body">${body}</div>${tab === 'info' ? detailFooter(p) : ''}`;
   bind(el, id);
   wireDelete(el, p, '#/projects');
+  if (tab === 'files') filesTab(el.querySelector('[data-files]'), p);
+  if (tab === 'official') import('./google.js').then((g) => g.wireFollow(el));
+  el.querySelector('[data-addcal]')?.addEventListener('click', () => newEventDialog({ projectId: id, kind: 'lam_viec_cdt' }));
   el.querySelector('[data-add]')?.addEventListener('click', (e) => {
     const t = e.target.dataset.add;
     const extra = t === 'plog' ? { kind: 'van_de' } : t === 'task' ? { source: 'du_an' } : {};
@@ -220,14 +229,14 @@ const COLMAP = [
   ['code', ['ma du an', 'ma da', 'ma', 'code']],
   ['name', ['ten du an', 'ten', 'name']],
   ['owner', ['chu dau tu', 'cdt']],
-  ['board', ['ban qlda', 'ban quan ly', 'ban qlda/dai dien cdt']],
+  ['board', ['ban qlda', 'ban quan ly', 'ban qlda/dai dien cdt', 'ban qlda / don vi quan ly du an']],
   ['location', ['dia diem', 'dia diem xay dung']],
   ['group', ['nhom', 'nhom du an']],
-  ['capital', ['tong muc dau tu', 'tmdt']],
+  ['capital', ['tong muc dau tu', 'tmdt', 'tmdt hien hanh']],
   ['period', ['thoi gian', 'thoi gian thuc hien']],
-  ['phase', ['giai doan', 'tinh trang', 'trang thai']],
+  ['phase', ['giai doan', 'tinh trang', 'trang thai', 'giai doan hien tai']],
   ['sheetUrl', ['lien ket', 'link', 'duong dan']],
-  ['driveUrl', ['ho so', 'thu muc', 'drive']],
+  ['driveUrl', ['ho so', 'thu muc', 'drive', 'thu muc ho so tren drive (link)']],
 ];
 
 export function importProjectsFromRows(rows) {

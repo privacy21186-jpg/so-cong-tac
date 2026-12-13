@@ -17,6 +17,8 @@ Sau đó, vào phân hệ **Ghi nhanh** (hộp thư): với mỗi ghi chép ch�
 
 Giờ, ngày; nút tắt; bảng việc 5 cột (*Cần làm hôm nay* – gồm cả việc quá hạn, *Đang xử lý*, *Chờ ý kiến/hồ sơ*, *Cần đôn đốc*, *Đã hoàn thành 7 ngày*); lịch hôm nay và 7 ngày tới; việc quá hạn, đến hạn; chỉ đạo đang theo dõi; dự án cần chú ý; vấn đề cần tham mưu; ghi chép gần đây. Cảnh báo khi có xung đột đồng bộ hoặc ghi nhanh chưa phân loại.
 
+Từ v1.1 trang chủ có thêm: *Lịch làm việc hôm nay*, *Cuộc họp sắp diễn ra*, *Lịch công tác 7 ngày tới* (gồm cả sự kiện Google và hạn trên Dashboard), thống kê *Quản lý dự án* (từ Dashboard nếu đã kết nối), *Thông tin cần chú ý* (văn bản mới, nhiệm vụ mới, mốc tiến độ 14 ngày tới, vướng mắc cần ý kiến) và *Truy cập nhanh*.
+
 ## 4.4. Theo dõi dự án
 
 - *Nhập danh mục (CSV)*: trong Google Sheets chọn Tệp › Tải xuống › CSV, rồi chọn tệp (hoặc dán bảng). Dự án trùng mã chỉ được cập nhật thông tin tham chiếu.
@@ -71,3 +73,16 @@ Kết quả vào **Bản nháp chờ xem xét**: sửa, *Bỏ* hoặc *Chấp th
 ## 4.13. Bảo mật
 
 Cài đặt → *Đặt mật khẩu và bật mã hóa*. Từ đó dữ liệu trên thiết bị được mã hóa; mỗi lần mở cần mật khẩu; tự khóa sau thời gian không dùng (mặc định 15 phút). *Khóa ngay* khi rời máy. Hãy xuất tệp sao lưu có mật khẩu và ghi nhớ mật khẩu – quên mật khẩu thì không đọc được dữ liệu.
+
+## 4.14. Lịch công tác (v1.1)
+
+Menu **Lịch công tác** (trên điện thoại: nút *Lịch* ở thanh dưới). Chế độ xem: *Hôm nay, Tuần, Tháng, Sắp tới, Theo dự án, Theo loại*. Bật/tắt từng nhóm lịch (họp, kiểm tra, làm việc với chủ đầu tư/nhà thầu, báo cáo, mốc tiến độ, hạn nhiệm vụ, hạn chỉ đạo, nhắc việc, Google). Bấm **+** ở một ngày hoặc **Thêm lịch** để tạo; mỗi lịch có trạng thái *Dự kiến / Đã xác nhận / Hoàn thành / Đã hủy*, nhắc trước, tài liệu chuẩn bị, liên kết nhiệm vụ/chỉ đạo/văn bản/thư mục Drive. Hết giờ họp: *Kết thúc* → chuyển nội dung thành nhiệm vụ, chỉ đạo.
+
+## 4.15. Kết nối Google (v1.1)
+
+Menu **Kết nối Google**: nhập Client ID, đường dẫn Dashboard và thư mục hồ sơ (xem tài liệu 07) → *Kết nối Google*. Sau đó:
+- **Dashboard**: *Tải lại Dashboard*; xem từng bảng; thẻ *Chính thức* và *Hồ sơ Drive* trong trang dự án; nhiệm vụ chính thức hiện ở phân hệ Nhiệm vụ (nút *Theo dõi trong Sổ*). Dòng nguồn ghi rõ thời điểm tải.
+- **Đề xuất cập nhật Dashboard**: từ một nhiệm vụ → nội dung đề xuất → *Duyệt* → *Xuất CSV* để cập nhật chính thức thủ công. Sổ không tự ghi lên Dashboard.
+- **Tra cứu hồ sơ**: tìm trong Sổ văn bản (Dashboard) và trên Drive; ô *Tài liệu liên quan* ở cuộc họp/nhiệm vụ/nhật ký có nút *Chọn từ Drive*.
+- **Lịch**: đồng bộ tự động mỗi 5 phút khi đang kết nối, hoặc bấm *Đồng bộ lịch*. Mục *Chờ xác nhận* và *Xung đột lịch* cần anh/chị quyết định; không có gì bị ghi đè hay xóa tự động.
+- **Ngắt kết nối** để thu hồi quyền. Tải lại trang/khóa ứng dụng cũng làm mất phiên – bấm *Kết nối Google* lại khi cần.

@@ -56,6 +56,7 @@ export function journalPage(el, { date }) {
         { f: 'issues', label: 'Những vấn đề còn tồn tại', kind: 'area', rows: 3 },
         { f: 'tomorrow', label: 'Công việc cần tiếp tục ngày hôm sau', kind: 'area', rows: 3 },
         { f: 'reflect', label: 'Ghi chú, tự đánh giá', kind: 'area', rows: 2 },
+        { f: 'links', label: 'Tài liệu đính kèm (đường dẫn)', kind: 'links' },
       ])}</div>
       <button class="btn" data-fill>${icon('ai')} Điền gợi ý từ hoạt động trong ngày</button>
     </div>

@@ -16,13 +16,27 @@
 
 **An toàn dữ liệu:** tự lưu từng trường, nhật ký ghi tức thời, phục hồi sau sập, chỉ báo đã lưu/ngoại tuyến/chưa đồng bộ, ngoại tuyến hoàn toàn, sao lưu tự động + thủ công + lịch sử + kiểm tra SHA-256, phục hồi thay thế/hợp nhất có bản an toàn, đồng bộ có phát hiện xung đột, mã hóa AES-256, khóa/tự khóa, khóa API lưu mã hóa, nhật ký thao tác, CSP.
 
+## 6.1b. Bổ sung phiên bản 1.1.0 – tích hợp Google
+
+- [x] Lịch công tác: 6 chế độ xem, 10 nhóm lịch bật/tắt, trạng thái, nhắc trước, tài liệu chuẩn bị, liên kết nhiệm vụ/chỉ đạo/văn bản/Drive; hạn nhiệm vụ/chỉ đạo, hạn báo cáo và mốc tiến độ trên Dashboard hiển thị cùng lịch.
+- [x] Trang chủ: lịch hôm nay, cuộc họp sắp tới, 7 ngày tới, thống kê dự án, thông tin cần chú ý, truy cập nhanh.
+- [x] Liên kết tài liệu (gốc / tham khảo / ghi chú cá nhân) ở cuộc họp, nhiệm vụ, nhật ký.
+- [x] OAuth 2.0 trên trình duyệt (mã chỉ trong bộ nhớ, thu hồi được) – *chưa kiểm thử với tài khoản thật*.
+- [x] Đọc Dashboard (Sheets API, chỉ đọc), thẻ *Chính thức* trong dự án, nhiệm vụ chính thức, đối chiếu danh mục dự án – *chưa kiểm thử thực tế*.
+- [x] Drive: cây hồ sơ dự án, tìm tệp, chọn tệp đính kèm – *chưa kiểm thử thực tế*.
+- [x] Đồng bộ Google Calendar hai chiều có kiểm soát – *đã kiểm thử với máy chủ giả lập, chưa kiểm thử thực tế*.
+- [x] Đề xuất cập nhật Dashboard (duyệt → xuất CSV), không ghi trực tiếp.
+
 ## 6.2. Chưa hoàn thành / hạn chế đã biết
 
 | Hạng mục | Tình trạng | Ghi chú |
 |---|---|---|
 | Đồng bộ đám mây **tự động** trên iPad/iPhone | Chưa | Hiện đồng bộ bằng xuất/nhập gói (thủ công, vài giây). Tự động cần Google Drive API hoặc OneDrive API với ứng dụng OAuth được cơ quan cho phép – **cần ý kiến của anh/chị** (quyền truy cập ngoài, tài khoản). |
 | Kết nối Microsoft Planner | Chưa | Cần đăng ký ứng dụng Microsoft Graph (Entra ID). Đề xuất: bước đầu xuất CSV nhiệm vụ để đối chiếu, sau đó đọc Planner một chiều. |
-| Đọc trực tiếp Google Sheets qua API | Chưa | Hiện nhập CSV (chỉ đọc). Đọc trực tiếp cần OAuth. |
+| Đọc trực tiếp Google Sheets qua API | Đã lập trình (v1.1) | Cần người dùng tạo Client ID và cấp quyền để kiểm thử thực tế. |
+| Ghi trực tiếp lên Dashboard | Chưa (theo thiết kế) | Cần phê duyệt; hiện dùng Đề xuất → duyệt → CSV. |
+| Đồng bộ lịch khi ứng dụng đóng | Chưa | Cần máy chủ riêng giữ refresh token (chi phí, bảo mật) – chỉ làm khi được phê duyệt. |
+| Giữ phiên Google qua lần tải lại | Chưa (theo thiết kế) | Mã chỉ trong bộ nhớ; mở lại phải bấm *Kết nối Google*. |
 | Kiểm thử trên Safari iPad/iPhone thật | Chưa | Mới kiểm thử mô phỏng trên Chromium. |
 | Gọi Claude API | Đã viết, **chưa kiểm thử** | Tắt mặc định; cần khóa API và sự cho phép về phạm vi dữ liệu. |
 | Nhật ký ghi tức thời khi **bật mã hóa** | Hạn chế | Để không lộ bản rõ, khi bật mã hóa không ghi localStorage; vẫn ghi IndexedDB sau 250 ms và ngay khi ẩn ứng dụng. Rủi ro còn lại: mất tối đa ~0,25 giây gõ cuối nếu thiết bị sập tức thì. |
@@ -44,4 +58,5 @@
 
 - `app/js/schema.js`: thêm loại bản ghi/trường/danh mục mới – không cần di chuyển dữ liệu (bản ghi cũ nhận giá trị mặc định).
 - `app/js/views/*`: mỗi phân hệ một tệp.
-- Mọi thay đổi đều nên chạy lại `node --test tests/acceptance.test.mjs`.
+- `app/js/google/`: kết nối Google (auth, sheets, drive, calendar). Tên sheet/cột Dashboard khai báo ở `SHEETS` trong `sheets.js`.
+- Mọi thay đổi đều nên chạy lại `node --test tests/`.

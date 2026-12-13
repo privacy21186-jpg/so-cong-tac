@@ -32,6 +32,8 @@ export async function settingsPage(el) {
     <dt>Mã hóa dữ liệu</dt><dd>${enc ? '<span class="ok">Đang bật (AES-256-GCM)</span>' : '<span class="warn-t">Chưa bật</span>'}</dd></dl>
     <p class="muted sm">Trên iPad/iPhone: hãy cài ứng dụng lên Màn hình chính (Safari › Chia sẻ › Thêm vào MH chính). Safari có thể xóa dữ liệu của trang web không được cài đặt nếu không mở trong 7 ngày.</p>`)}
 
+  ${section('Kết nối Google (Dashboard, Drive, Calendar)', `<p class="muted">${esc((st.google || {}).clientId ? 'Đã cấu hình' : 'Chưa cấu hình')} · Dữ liệu chính thức chỉ đọc; lịch đồng bộ hai chiều có kiểm soát.</p><a class="btn" href="#/google">${icon('google')} Mở trang Kết nối Google</a>`)}
+
   ${section('Sao lưu và phục hồi', `
     <div class="btn-row"><button class="btn primary" data-backup>${icon('export')} Sao lưu ngay (trong máy)</button>
     <button class="btn" data-export>Xuất tệp sao lưu…</button>

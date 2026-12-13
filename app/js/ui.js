@@ -1,7 +1,7 @@
 // THÀNH PHẦN GIAO DIỆN DÙNG CHUNG: biểu tượng, hộp thoại, thông báo, trường dữ liệu tự lưu, chọn liên kết
 import * as store from './store.js';
 import { esc, toLocalInput, fromLocalInput, norm, fmtDate, truncate, isSafeUrl } from './util.js';
-import { titleOf, TYPES, STATUS } from './schema.js';
+import { titleOf, TYPES, STATUS, LINK_KIND } from './schema.js';
 
 // ---------- Biểu tượng (SVG nét mảnh) ----------
 const P = {
@@ -30,6 +30,9 @@ const P = {
   cloud: 'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1-1 8z',
   alert: 'M12 3l10 18H2zM12 10v5M12 18v.5',
   calendar: 'M4 6h16v15H4zM4 10h16M9 3v5M15 3v5',
+  google: 'M12 3a9 9 0 1 0 8.5 12H12v-4h9',
+  folder: 'M3 6h6l2 2h10v11H3z',
+  sync: 'M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 0 0-9 3M20 12a8 8 0 0 1-14 5l-2 2v-6h6l-2 2a5 5 0 0 0 9-3',
 };
 export const icon = (n, cls = '') =>
   `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n] || P.plus}"/></svg>`;
@@ -138,6 +141,9 @@ export function fieldsHTML(r, fields) {
         case 'projects':
           inner = `<div class="chips" data-chips="${d.f}" data-reftype="project"></div>`;
           break;
+        case 'links':
+          inner = `<div class="links" data-links="${d.f}"></div>`;
+          break;
         default:
           if (d.kind && d.kind.startsWith('ref:')) {
             inner = `<div class="chips single" data-chips="${d.f}" data-reftype="${d.kind.slice(4)}"></div>`;
@@ -179,6 +185,41 @@ export function bind(root, id, { onChange } = {}) {
     renderChips(box, id, onChange);
     box.addEventListener('redraw', () => renderChips(box, id, onChange));
   });
+  root.querySelectorAll('[data-links]').forEach((box) => renderLinks(box, id, onChange));
+}
+
+// ---------- Tài liệu đính kèm (đường dẫn) – phân biệt tài liệu gốc / tham khảo / ghi chú cá nhân ----------
+export function renderLinks(box, id, onChange) {
+  const f = box.dataset.links;
+  const vals = store.get(id)?.[f] || [];
+  const save = (nv) => {
+    store.patch(id, { [f]: nv }, { immediate: true });
+    renderLinks(box, id, onChange);
+    onChange && onChange(f, nv);
+  };
+  box.innerHTML = `${vals
+    .map(
+      (l, i) => `<div class="link-row k-${esc(l.kind)}"><span class="badge lk-${esc(l.kind)}">${esc(LINK_KIND[l.kind] || 'Liên kết')}</span>
+      ${isSafeUrl(l.url) ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title || l.url)}</a>` : `<span>${esc(l.title || l.url)}</span>`}
+      <select class="inp sm" data-lk="${i}" aria-label="Loại tài liệu">${Object.entries(LINK_KIND).map(([k, v]) => `<option value="${k}" ${k === l.kind ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <button type="button" class="x" data-lrm="${i}" title="Bỏ liên kết (không xóa tài liệu gốc)">×</button></div>`
+    )
+    .join('')}
+    <div class="link-add"><input class="inp" data-lurl placeholder="Dán đường dẫn tài liệu (Drive, web…)" inputmode="url">
+    <select class="inp sm" data-lkind>${Object.entries(LINK_KIND).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
+    <button type="button" class="btn sm" data-ladd>Thêm</button><button type="button" class="btn sm" data-ldrive>Chọn từ Drive</button></div>`;
+  box.querySelector('[data-ladd]').onclick = () => {
+    const url = box.querySelector('[data-lurl]').value.trim();
+    if (!isSafeUrl(url)) return toast('Đường dẫn phải bắt đầu bằng https://', 'err');
+    save([...vals, { url, title: '', kind: box.querySelector('[data-lkind]').value }]);
+  };
+  box.querySelector('[data-ldrive]').onclick = async () => {
+    const { pickDriveFile } = await import('./views/google.js');
+    const file = await pickDriveFile();
+    if (file) save([...vals, { url: file.url, title: file.name, kind: box.querySelector('[data-lkind]').value, driveId: file.id }]);
+  };
+  box.querySelectorAll('[data-lrm]').forEach((b) => (b.onclick = () => save(vals.filter((_, i) => i !== Number(b.dataset.lrm)))));
+  box.querySelectorAll('[data-lk]').forEach((sel) => (sel.onchange = () => save(vals.map((l, i) => (i === Number(sel.dataset.lk) ? { ...l, kind: sel.value } : l)))));
 }
 
 // ---------- Liên kết (chips) ----------
@@ -268,9 +309,11 @@ export function subOf(r) {
 
 export function hrefOf(r) {
   if (!r) return '#/';
-  const m = { project: 'project', meeting: 'meeting', directive: 'directive', task: 'task', note: 'note', doc: 'doc', insight: 'insight', plog: 'plog', journal: 'journal', conflict: 'conflicts' };
+  const m = { project: 'project', meeting: 'meeting', directive: 'directive', task: 'task', note: 'note', doc: 'doc', insight: 'insight', plog: 'plog', journal: 'journal', conflict: 'conflicts', gevent: 'gevent', proposal: 'proposal' };
   if (r.type === 'journal') return `#/journal/${r.date}`;
   if (r.type === 'conflict') return '#/conflicts';
+  if (r.type === 'calconflict') return '#/google/conflicts';
+  if (r.type === 'gevent') return `#/gevent/${encodeURIComponent(r.id)}`;
   return `#/${m[r.type] || 'home'}/${r.id}`;
 }
 

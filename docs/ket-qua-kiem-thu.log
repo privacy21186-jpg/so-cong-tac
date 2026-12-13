@@ -1,0 +1,25 @@
+✔ 01 Ghi nhanh: tự động lưu, không cần nút lưu (2231.318969ms)
+✔ 02 Nhập nội dung cuộc họp dài (≈30.000 ký tự) và tải lại (2133.664681ms)
+✔ 03 Khóa màn hình / chuyển ứng dụng ngay sau khi gõ: dữ liệu được ghi (1475.576766ms)
+✔ 04 Đóng ứng dụng đột ngột (sập trình duyệt ngay khi đang gõ): phục hồi từ nhật ký ghi tức thời (1271.022189ms)
+✔ 05 Mất Internet khi đang ghi chép: tiếp tục làm việc, mở lại ngoại tuyến (1828.445128ms)
+✔ 06 Mở lại ứng dụng sau nhiều ngày: dữ liệu còn, việc quá hạn được nhắc, trang nhật ký ngày mới (1822.418253ms)
+✔ 07 Sửa cùng một nội dung trên hai thiết bị: không mất dữ liệu, phát hiện xung đột (2021.038041ms)
+✔ 08 Tìm kiếm nội dung cũ, không cần gõ dấu (1414.121412ms)
+✔ 09 Liên kết nội dung với dự án (gõ mã DA-xxx trong ghi chép họp) (2837.021658ms)
+✔ 10 Chuyển nội dung họp thành nhiệm vụ / chỉ đạo (có xác nhận) (1817.368603ms)
+✔ 11 Xuất nhật ký công tác / báo cáo theo kỳ (Word .doc) (907.663916ms)
+✔ 12 Sao lưu toàn bộ dữ liệu (xuất tệp, có mã kiểm tra) (881.0183ms)
+✔ 13 Phục hồi dữ liệu từ bản sao lưu trên thiết bị mới; tệp hỏng bị từ chối (1753.233283ms)
+✔ 13b Mã hóa: dữ liệu trên đĩa không đọc được, khóa/mở bằng mật khẩu, sao lưu mã hóa phục hồi được (3082.052091ms)
+✔ 14 Windows (màn hình 1366×768) (2712.204762ms)
+✔ 15 iPad 11 inch (ngang và dọc, mô phỏng) (5450.871445ms)
+✔ 16 iPhone (mô phỏng) (2674.214047ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36549.201305

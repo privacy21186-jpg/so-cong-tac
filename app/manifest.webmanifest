@@ -1,0 +1,22 @@
+{
+  "name": "Sổ công tác điện tử – Trợ lý quản lý đầu tư công",
+  "short_name": "Sổ công tác",
+  "description": "Sổ công tác điện tử cá nhân phục vụ công tác tham mưu quản lý dự án đầu tư công",
+  "lang": "vi",
+  "start_url": "./#/home",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F6F9",
+  "theme_color": "#1B2F4E",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ghi nhanh", "url": "./#/inbox" },
+    { "name": "Nhiệm vụ", "url": "./#/tasks" },
+    { "name": "Nhật ký hôm nay", "url": "./#/journal" }
+  ]
+}

@@ -1,6 +1,6 @@
 // Service worker: lưu sẵn toàn bộ ứng dụng để chạy NGOẠI TUYẾN.
 // Dữ liệu người dùng nằm trong IndexedDB, KHÔNG nằm trong bộ nhớ đệm này.
-const VERSION = 'sct-v1.1.1';
+const VERSION = 'sct-v1.1.2';
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/store.js', 'js/db.js', 'js/crypto.js', 'js/util.js', 'js/schema.js', 'js/ui.js', 'js/backup.js', 'js/export.js', 'js/sample.js', 'js/version.js',

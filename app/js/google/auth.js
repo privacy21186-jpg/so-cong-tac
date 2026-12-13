@@ -4,7 +4,9 @@
 // Nguyên tắc an toàn:
 // - KHÔNG có mật khẩu, khóa bí mật hay mã truy cập nào trong mã nguồn. Client ID (công khai theo thiết kế của Google)
 //   do người dùng nhập trong Cài đặt và chỉ lưu trên thiết bị.
-// - Mã truy cập (hiệu lực ≤ 1 giờ) CHỈ giữ trong bộ nhớ; không ghi ra localStorage/IndexedDB. Đóng ứng dụng là mất.
+// - Mã truy cập (hiệu lực ≤ 1 giờ) giữ trong bộ nhớ và trong sessionStorage CỦA TAB (để iPhone/iPad tự tải lại tab
+//   khi chuyển ứng dụng không làm mất phiên). KHÔNG ghi localStorage/IndexedDB, không vào bản sao lưu.
+//   Xóa khi: đóng tab, hết hạn, khóa ứng dụng, ngắt kết nối, hoặc Google báo mã không còn hiệu lực.
 // - Chỉ xin đúng các quyền cần thiết (SCOPES). Có nút ngắt kết nối – thu hồi mã ngay trên máy chủ Google.
 import * as store from '../store.js';
 
@@ -26,7 +28,25 @@ const REVOKE_URL = 'https://oauth2.googleapis.com/revoke';
 const STATE_KEY = 'sct.oauth.state';
 const RETURN_KEY = 'sct.oauth.return';
 
+const TOKEN_KEY = 'sct.oauth.token';
 let token = null; // { value, exp (ms), scopes: Set }
+function saveToken() {
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ value: token.value, exp: token.exp, scopes: [...token.scopes] }));
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* trình duyệt chặn sessionStorage: chỉ giữ trong bộ nhớ */
+  }
+}
+(function restoreToken() {
+  try {
+    const t = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
+    if (t?.value && t.exp > Date.now()) token = { value: t.value, exp: t.exp, scopes: new Set(t.scopes || []) };
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    /* bỏ qua */
+  }
+})();
 const listeners = new Set();
 export const onAuth = (fn) => (listeners.add(fn), () => listeners.delete(fn));
 const emit = () => listeners.forEach((fn) => fn(status()));
@@ -41,7 +61,11 @@ export function status() {
   if (!cfg().clientId) return { state: 'chua_cau_hinh', text: 'Chưa cấu hình kết nối Google' };
   if (!token) return { state: 'chua_ket_noi', text: 'Chưa kết nối (hoặc đã hết phiên)' };
   const left = token.exp - Date.now();
-  if (left <= 0) return { state: 'het_han', text: 'Phiên Google đã hết hạn – cần kết nối lại' };
+  if (left <= 0) {
+    token = null;
+    saveToken();
+    return { state: 'het_han', text: 'Phiên Google đã hết hạn – cần kết nối lại' };
+  }
   return { state: 'da_ket_noi', text: `Đã kết nối · còn ${Math.max(1, Math.round(left / 60000))} phút`, scopes: [...token.scopes] };
 }
 export const isConnected = () => status().state === 'da_ket_noi';
@@ -83,6 +107,7 @@ export function handleRedirect() {
   if (!expected || p.get('state') !== expected) return { ok: false, error: 'Phản hồi đăng nhập không hợp lệ (state không khớp) – đã bỏ qua.' };
   if (p.get('error')) return { ok: false, error: p.get('error') === 'access_denied' ? 'Anh/chị đã không cấp quyền.' : 'Google báo lỗi: ' + p.get('error') };
   token = { value: p.get('access_token'), exp: Date.now() + Number(p.get('expires_in') || 3600) * 1000 - 60000, scopes: new Set((p.get('scope') || '').split(' ').filter(Boolean)) };
+  saveToken();
   store.audit('google-ket-noi', `Cấp quyền: ${[...token.scopes].map((s) => s.split('/').pop()).join(', ')}`);
   emit();
   return { ok: true, scopes: [...token.scopes] };
@@ -91,6 +116,7 @@ export function handleRedirect() {
 /** Quên mã truy cập trong bộ nhớ (khi khóa ứng dụng) */
 export function forget() {
   token = null;
+  saveToken();
   emit();
 }
 
@@ -98,6 +124,7 @@ export function forget() {
 export async function disconnect() {
   const t = token?.value;
   token = null;
+  saveToken();
   emit();
   if (t) {
     try {
@@ -153,6 +180,7 @@ export async function api(url, { method = 'GET', body, headers = {}, query } = {
   const kind = res.status === 401 ? 'auth' : res.status === 403 ? (/rate|quota/i.test(detail) ? 'quota' : 'permission') : res.status === 404 ? 'notfound' : res.status === 412 ? 'conflict' : res.status === 429 ? 'quota' : 'server';
   if (kind === 'auth') {
     token = null;
+    saveToken();
     emit();
   }
   throw new GError(kind, KIND_MSG[kind] + (detail ? ` (${detail})` : ''), res.status);

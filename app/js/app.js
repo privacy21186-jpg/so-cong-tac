@@ -314,18 +314,21 @@ async function start() {
 }
 
 async function boot() {
-  // Lượt quay về từ trang đăng nhập Google: nhận mã truy cập (chỉ giữ trong bộ nhớ) và xóa khỏi thanh địa chỉ
+  // Lượt quay về từ trang đăng nhập Google: nhận mã truy cập (bộ nhớ + sessionStorage của tab) và xóa khỏi thanh địa chỉ
   const oauth = gauth.handleRedirect();
   try {
     const r = await store.init();
     if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
-    if (r.locked) return lockScreen();
+    if (r.locked) {
+      gauth.forget(); // ứng dụng đang khóa: bỏ phiên Google còn lưu trong tab
+      return lockScreen();
+    }
     await start();
     if (r.recovered) toast(`Đã phục hồi ${r.recovered} nội dung chưa kịp lưu ở lần trước`);
     if (oauth) {
       toast(oauth.ok ? 'Đã kết nối Google – đang tải Dashboard và đồng bộ lịch…' : oauth.error, oauth.ok ? '' : 'err');
       if (oauth.ok) autoGoogle({ dash: true, quiet: false });
-    }
+    } else if (gauth.isConnected()) autoGoogle(); // tab được tải lại khi phiên Google còn hiệu lực
     if (!store.all().some((r) => r.type !== 'journal') && !localStorage.getItem('sct.welcomed')) welcome();
   } catch (e) {
     console.error(e);

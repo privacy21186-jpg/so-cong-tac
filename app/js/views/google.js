@@ -38,7 +38,7 @@ export async function googlePage(el, [sub, arg] = []) {
   const props = store.all('proposal').sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   el.innerHTML = `${header('Kết nối Google', { back: '#/settings', sub: 'Dashboard (Sheets) · Hồ sơ (Drive) · Lịch (Calendar)' })}
   <section class="card"><div class="card-h"><h2>Trạng thái</h2>${stBadge(st)}</div>
-    <p>${st.state === 'da_ket_noi' ? `Quyền đã cấp: ${(st.scopes || []).map((s) => esc(auth.SCOPE_LABEL[s] || s.split('/').pop())).join('; ')}` : 'Mã truy cập Google chỉ giữ trong bộ nhớ, tự hết hạn sau tối đa 1 giờ; không lưu trên máy, không có trong mã nguồn.'}</p>
+    <p>${st.state === 'da_ket_noi' ? `Quyền đã cấp: ${(st.scopes || []).map((s) => esc(auth.SCOPE_LABEL[s] || s.split('/').pop())).join('; ')}` : 'Mã truy cập Google chỉ giữ trong phiên của tab này, tự hết hạn sau tối đa 1 giờ, bị xóa khi đóng tab, khóa ứng dụng hoặc ngắt kết nối; không lưu lâu dài trên máy, không có trong mã nguồn.'}</p>
     <div class="actions left">${c.clientId ? `<button class="btn primary" data-connect>${icon('google')} ${st.state === 'da_ket_noi' ? 'Kết nối lại' : 'Kết nối Google'}</button>` : ''}
     ${st.state === 'da_ket_noi' ? '<button class="btn" data-disconnect>Ngắt kết nối (thu hồi quyền)</button>' : ''}</div></section>
 

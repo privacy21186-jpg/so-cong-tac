@@ -203,12 +203,23 @@ test('G01 Kết nối OAuth: nhận mã từ địa chỉ trả về, xóa mã k
   const st = await page.evaluate(async () => (await import('/js/google/auth.js')).status());
   assert.equal(st.state, 'da_ket_noi');
   const leaked = await page.evaluate(async () => {
-    const ls = JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage });
+    const ls = JSON.stringify({ ...localStorage });
     const s = await import('/js/store.js');
     return ls.includes('tok-test') || JSON.stringify(s.allRaw()).includes('tok-test') || JSON.stringify(s.getSettings()).includes('tok-test');
   });
   assert.equal(leaked, false);
-  // state sai → bỏ qua
+  // Tải lại tab (iPhone hay làm khi chuyển ứng dụng) → vẫn giữ phiên
+  await page.reload();
+  await page.waitForSelector('#main');
+  assert.equal(await page.evaluate(async () => (await import('/js/google/auth.js')).status().state), 'da_ket_noi');
+  // Mở tab mới (sessionStorage riêng) → không có phiên
+  const p2 = await ctx.newPage();
+  await p2.goto(APP + '#/home');
+  await p2.waitForSelector('#main');
+  assert.equal(await p2.evaluate(async () => (await import('/js/google/auth.js')).status().state), 'chua_ket_noi');
+  await p2.close();
+  // state sai → bỏ qua (phiên cũ vẫn giữ, mã giả không được nhận)
+  await page.evaluate(async () => (await import('/js/google/auth.js')).forget());
   await page.evaluate(() => sessionStorage.setItem('sct.oauth.state', 'khac'));
   await page.goto(`${APP}?r=2#access_token=tok-gia&expires_in=3599&state=sai&scope=x`);
   await page.waitForSelector('#main');
@@ -430,6 +441,7 @@ test('G12 Ngắt kết nối: thu hồi mã trên Google, trạng thái trở v�
   const { ctx, page, g } = await setup();
   await page.evaluate(async () => (await import('/js/google/auth.js')).disconnect());
   assert.equal(g.revoked, 1);
+  assert.equal(await page.evaluate(() => sessionStorage.getItem('sct.oauth.token')), null);
   assert.equal(await page.evaluate(async () => (await import('/js/google/auth.js')).status().state), 'chua_ket_noi');
   const r = await sync(page);
   assert.equal(r.error, 'auth');

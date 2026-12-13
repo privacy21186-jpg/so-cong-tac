@@ -14,7 +14,7 @@
 │   └─ Lịch công tác (cuộc họp, kiểm tra, làm việc…)                  │
 │                                                                    │
 │  google/auth.js  ── OAuth 2.0 (luồng chính thức cho ứng dụng web)  │
-│      mã truy cập chỉ giữ trong BỘ NHỚ, hiệu lực ≤ 1 giờ             │
+│      mã truy cập chỉ trong phiên của TAB, hiệu lực ≤ 1 giờ          │
 └─────┬───────────────────┬────────────────────┬─────────────────────┘
       │ HTTPS             │ HTTPS              │ HTTPS
       ▼                   ▼                    ▼
@@ -97,7 +97,7 @@ Mỗi lần đồng bộ được ghi vào **Nhật ký đồng bộ** (Kết n�
 
 ## 7.7. Giới hạn đã biết
 
-- Mã truy cập chỉ giữ trong bộ nhớ: **tải lại trang, đóng ứng dụng, khóa ứng dụng hoặc sau ~1 giờ** thì cần bấm *Kết nối Google* lại (Google thường không hỏi lại nếu đã đồng ý trước đó). Đây là đánh đổi có chủ ý để không lưu thông tin xác thực trên thiết bị.
+- Mã truy cập giữ trong bộ nhớ và sessionStorage **của tab** (từ v1.1.2), để iPhone/iPad tự tải lại tab khi chuyển ứng dụng không làm mất phiên. Không ghi localStorage/IndexedDB, không vào bản sao lưu. **Đóng tab, khóa ứng dụng, ngắt kết nối hoặc sau ~1 giờ** thì cần bấm *Kết nối Google* lại (Google thường không hỏi lại nếu đã đồng ý trước đó). Không dùng refresh token để không phải lưu thông tin xác thực dài hạn.
 - Đồng bộ chỉ chạy khi ứng dụng mở (mỗi 5 phút và khi có mạng lại). Đồng bộ nền khi ứng dụng đóng cần máy chủ riêng – chưa triển khai.
 - Cửa sổ đồng bộ: từ 60 ngày trước đến 180 ngày sau.
 - Sự kiện lặp lại được đồng bộ theo từng lần (instance); sửa chuỗi lặp nên làm trên Google Calendar.
